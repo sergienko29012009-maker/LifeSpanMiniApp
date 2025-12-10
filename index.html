@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>LifeSpan Mini App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Telegram WebApp JS (опционально, но полезно для мини-аппа) -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="app-header">
+      <h1>LifeSpan</h1>
+      <p class="app-subtitle">Ежедневный трекер здоровья и долголетия</p>
+    </header>
+
+    <!-- ONBOARDING -->
+    <section id="onboarding-screen" class="screen">
+      <h2>О вас</h2>
+      <form id="onboarding-form" class="card">
+        <div class="form-group">
+          <label for="age">Возраст</label>
+          <input type="number" id="age" name="age" min="10" max="100" required />
+        </div>
+
+        <div class="form-group">
+          <label for="gender">Пол</label>
+          <select id="gender" name="gender" required>
+            <option value="" disabled selected>Выберите</option>
+            <option value="male">Мужской</option>
+            <option value="female">Женский</option>
+            <option value="other">Другое</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="weight">Вес (кг)</label>
+          <input type="number" id="weight" name="weight" min="30" max="250" required />
+        </div>
+
+        <div class="form-group">
+          <label for="height">Рост (см)</label>
+          <input type="number" id="height" name="height" min="120" max="230" required />
+        </div>
+
+        <div class="form-group">
+          <label for="activity">Уровень активности</label>
+          <select id="activity" name="activity" required>
+            <option value="" disabled selected>Выберите</option>
+            <option value="low">Низкий</option>
+            <option value="medium">Средний</option>
+            <option value="high">Высокий</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="goal">Цель</label>
+          <select id="goal" name="goal" required>
+            <option value="" disabled selected>Выберите цель</option>
+            <option value="weight_loss">Снижение веса</option>
+            <option value="sleep">Улучшение сна</option>
+            <option value="energy">Повышение энергии</option>
+            <option value="stress">Снижение стресса</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn primary-btn">Продолжить</button>
+      </form>
+    </section>
+
+    <!-- MAIN APP -->
+    <section id="main-screen" class="screen hidden">
+      <!-- Навигация -->
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="diary-tab">Дневник</button>
+        <button class="tab-btn" data-tab="notifications-tab">Напоминания</button>
+        <button class="tab-btn" data-tab="challenges-tab">Челленджи</button>
+        <button class="tab-btn" data-tab="profile-tab">Профиль</button>
+      </nav>
+
+      <!-- TAB: Дневник -->
+      <div id="diary-tab" class="tab active">
+        <h2>Сегодня</h2>
+        <form id="diary-form" class="card">
+          <div class="form-group">
+            <label>Сон</label>
+            <div class="pill-row" data-field="sleep">
+              <button type="button" data-value="bad">Плохо</button>
+              <button type="button" data-value="ok">Норм</button>
+              <button type="button" data-value="great">Отлично</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="mood">Самочувствие (1–5)</label>
+            <input type="range" id="mood" name="mood" min="1" max="5" value="3" />
+            <div class="range-value"><span id="mood-value">3</span>/5</div>
+          </div>
+
+          <div class="form-group">
+            <label>Стресс</label>
+            <div class="pill-row" data-field="stress">
+              <button type="button" data-value="low">Низкий</button>
+              <button type="button" data-value="medium">Средний</button>
+              <button type="button" data-value="high">Высокий</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Активность</label>
+            <div class="pill-row" data-field="activity">
+              <button type="button" data-value="0-3k">0–3k</button>
+              <button type="button" data-value="3-7k">3–7k</button>
+              <button type="button" data-value="7k+">7k+</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Питание</label>
+            <div class="pill-row" data-field="nutrition">
+              <button type="button" data-value="good">Хорошо</button>
+              <button type="button" data-value="avg">Средне</button>
+              <button type="button" data-value="overate">Переел</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn primary-btn">Сохранить день</button>
+        </form>
+
+        <div id="diary-recommendation" class="card recommendation hidden"></div>
+      </div>
+
+      <!-- TAB: Уведомления -->
+      <div id="notifications-tab" class="tab">
+        <h2>Напоминания</h2>
+        <form id="notifications-form" class="card">
+          <p class="hint">Выберите частоту для каждого типа напоминаний.</p>
+          <div class="notif-row">
+            <span>Пить воду</span>
+            <select name="water">
+              <option value="off">Выключено</option>
+              <option value="rare">Каждые 3–4 часа</option>
+              <option value="normal">Каждые 2 часа</option>
+              <option value="often">Каждый час</option>
+            </select>
+          </div>
+          <div class="notif-row">
+            <span>Размяться</span>
+            <select name="stretch">
+              <option value="off">Выключено</option>
+              <option value="rare">2 раза в день</option>
+              <option value="normal">Каждые 3 часа</option>
+              <option value="often">Каждый час</option>
+            </select>
+          </div>
+          <div class="notif-row">
+            <span>Пройтись</span>
+            <select name="walk">
+              <option value="off">Выключено</option>
+              <option value="rare">2 раза в день</option>
+              <option value="normal">Каждые 3 часа</option>
+              <option value="often">Каждый час</option>
+            </select>
+          </div>
+          <div class="notif-row">
+            <span>Лечь спать</span>
+            <select name="sleep">
+              <option value="off">Выключено</option>
+              <option value="rare">Напомнить в 23:00</option>
+              <option value="normal">Напомнить в 22:30 и 23:00</option>
+              <option value="often">С 22 до 23 каждые 15 мин</option>
+            </select>
+          </div>
+          <div class="notif-row">
+            <span>Заполнить дневник</span>
+            <select name="diary">
+              <option value="off">Выключено</option>
+              <option value="rare">Раз в день</option>
+              <option value="normal">Утро и вечер</option>
+              <option value="often">Каждые 4 часа</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn primary-btn">Сохранить</button>
+        </form>
+        <div id="notifications-status" class="card muted hidden"></div>
+      </div>
+
+      <!-- TAB: Челленджи -->
+      <div id="challenges-tab" class="tab">
+        <h2>Челленджи</h2>
+        <div id="challenges-list" class="card">
+          <!-- Челленджи наполняются через JS -->
+        </div>
+      </div>
+
+      <!-- TAB: Профиль -->
+      <div id="profile-tab" class="tab">
+        <h2>Профиль</h2>
+        <div id="profile-view" class="card">
+          <!-- Данные профиля через JS -->
+        </div>
+        <button id="reset-profile" class="btn danger-btn">Сбросить профиль</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
